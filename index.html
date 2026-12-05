@@ -147,30 +147,45 @@ th{background:#f8fafc}
 <section id="secUsers" class="sec"><div class="card">
 <div class="grid">
 <div><label>الاسم / الشركة</label><input id="uName"></div>
-<div><label>اسم المستخدم</label><input id="uUser"></div>كلمة المرور
-كود PIN
-الوظيفةتاجر / شركةمندوبسائقموظفمدير
-بادئة التراك (AMZ)
-الهاتف
+<div><label>اسم المستخدم</label><input id="uUser"></div>
+<div><label>كلمة المرور</label><input id="uPass"></div>
+<div><label>كود PIN</label><input id="uPin" value="0000"></div>
+<div><label>الوظيفة</label><select id="uRole"><option value="merchant">تاجر / شركة</option><option value="courier">مندوب</option><option value="driver">سائق</option><option value="staff">موظف</option><option value="admin">مدير</option></select></div>
+<div><label>بادئة التراك (AMZ)</label><input id="uPref" value="FP"></div>
+<div><label>الهاتف</label><input id="uTel"></div>
+</div>
+<button type="button" id="btnAddUser" class="btn b-p" style="margin-top:10px">➕ حفظ الحساب</button>
+<table><thead><tr><th>الاسم</th><th>المستخدم</th><th>الوظيفة</th><th>التراك</th><th>الهاتف</th><th>إجراء</th></tr></thead><tbody id="tblUsers"></tbody></table>
+</div></section>
 
-➕ حفظ الحساب
+<section id="secSet" class="sec"><div class="card">
+<div style="display:flex;gap:8px;margin-bottom:15px">
+<input id="newArea" placeholder="اسم منطقة جديدة" style="max-width:220px">
+<button type="button" id="btnAddArea" class="btn b-p">إضافة آريا</button>
+</div>
+<button type="button" id="btnRepair" class="btn b-g">🩺 فحص الاتصال بالسحابة</button>
+<button type="button" id="btnClear" class="btn b-r">🧹 تنظيف الكاش</button>
+<div id="repLog" style="margin-top:12px;font-weight:bold"></div>
+</div></section>
+</main>
 
-الاسم	المستخدم	الوظيفة	التراك	الهاتف	إجراء
+<div class="modal" id="pModal"><div class="modal-box">
+<div id="printArea" style="border:2px solid #000;padding:10px;text-align:right">
+<h3 style="text-align:center">FastPickup 🚚</h3><hr>
+<div style="display:flex;justify-content:space-between;align-items:center;margin:6px 0"><b id="prTrk"></b><canvas id="prQr"></canvas></div><hr>
+<p><b>العميل:</b> <span id="prNm"></span></p>
+<p><b>الهاتف:</b> <span id="prPh"></span></p>
+<p><b>العنوان:</b> <span id="prAd"></span></p>
+<p><b>المنتج:</b> <span id="prIt"></span></p>
+<div style="background:#000;color:#fff;text-align:center;padding:6px;margin-top:6px">التحصيل: <span id="prCd">0</span></div>
+</div>
+<div style="margin-top:10px">
+<button type="button" id="btnBt" class="btn b-p">🔵 بلوتوث</button>
+<button type="button" onclick="window.print()" class="btn b-g">🖨️ طباعة</button>
+<button type="button" id="btnCloseM" class="btn b-r">إغلاق</button>
+</div>
+</div></div>
 
-إضافة آريا
-
-🩺 فحص الاتصال بالسحابة
-🧹 تنظيف الكاش
-
-
-FastPickup 🚚
-العميل: 
-الهاتف: 
-العنوان: 
-المنتج: 
-التحصيل: 0
-
-
-🔵 بلوتوث
-🖨️ طباعة
-إغلاق
+<script src="/app.js"></script>
+</body>
+</html>
