@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FastPickup ERP | نظام اللوجستيات السحابي</title>
+<link rel="stylesheet" href="https://unpkg.com"/>
+<script src="https://unpkg.com"></script>
+<script src="https://unpkg.com"></script>
+<script src="https://cloudflare.com"></script>
+<style>
+:root{--p:#0f766e;--dark:#0f172a;--side:#134e4a;--bg:#f0fdfa;--card:#ffffff;--b:#ccfbf1}
+*{box-sizing:border-box;font-family:Tahoma,Arial,sans-serif;margin:0;padding:0}
+body{background:var(--bg);color:#1e293b;display:flex;min-height:100vh}
+#loginBox{position:fixed;inset:0;background:linear-gradient(135deg,#0f172a,#115e59);display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px}
+.l-card{background:#fff;padding:28px;border-radius:14px;width:100%;max-width:380px;text-align:center;box-shadow:0 15px 30px rgba(0,0,0,.3)}
+.sidebar{width:240px;background:var(--side);color:#fff;position:fixed;top:0;bottom:0;right:0;z-index:1000;display:flex;flex-direction:column;transition:.3s}
+.nav-item{padding:12px 16px;cursor:pointer;border-bottom:1px solid rgba(255,255,255,.1);font-size:14px}
+.nav-item:hover,.nav-item.active{background:var(--p);font-weight:bold}
+.main{flex:1;margin-right:240px;padding:16px;width:calc(100% - 240px)}
+.card{background:var(--card);padding:16px;border-radius:12px;border:1px solid var(--b);margin-bottom:16px;overflow-x:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+input,select{padding:9px;border:1px solid #cbd5e1;border-radius:8px;width:100%;margin-top:4px}
+label{font-size:12px;font-weight:bold;color:#334155}
+.btn{padding:9px 15px;border:none;border-radius:8px;color:#fff;font-weight:bold;cursor:pointer;font-size:13px}
+.b-p{background:var(--p)}.b-g{background:#16a34a}.b-r{background:#dc2626}.b-d{background:#0f172a}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:12px}
+th,td{padding:9px;border-bottom:1px solid #e2e8f0;text-align:right}
+th{background:#f8fafc}
+.sec{display:none}.sec.active{display:block}
+#map,#pickMap{height:300px;width:100%;border-radius:10px;margin-top:8px;border:1px solid #99f6e4}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:5000}
+.modal-box{background:#fff;padding:16px;border-radius:12px;max-width:360px;width:95%;text-align:center}
+@media(max-width:768px){.sidebar{right:-240px}.sidebar.open{right:0}.main{margin-right:0;width:100%}}
+@media print{body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{position:fixed;left:0;top:0;width:80mm}}
+</style>
+</head>
+<body>
+
+<div id="loginBox"><div class="l-card">
+<h2 style="color:var(--p);margin-bottom:6px">FastPickup ERP 🚚</h2>
+<p style="font-size:12px;color:#64748b;margin-bottom:16px">نظام إدارة اللوجستيات والشحن السحابي</p>
+<div style="text-align:right;margin-bottom:10px"><label>اسم المستخدم</label><input id="uIn" value="admin"></div>
+<div style="text-align:right;margin-bottom:10px"><label>كلمة المرور</label><input type="password" id="pIn" value="admin123"></div>
+<div style="text-align:right;margin-bottom:16px"><label>كود الحماية (PIN)</label><input type="password" id="pinIn" value="0000"></div>
+<button type="button" id="btnLogin" class="btn b-p" style="width:100%;padding:12px;font-size:15px">دخول للنظام</button>
+<div id="lMsg" style="margin-top:10px;font-size:13px;font-weight:bold;color:#dc2626"></div>
+</div></div>
+
+<aside class="sidebar" id="side">
+<div style="padding:16px;font-weight:bold;font-size:18px;border-bottom:1px solid rgba(255,255,255,.15);display:flex;justify-content:space-between">
+<span>FastPickup 🚚</span><span id="btnCloseSide" style="cursor:pointer">✕</span>
+</div>
+<div style="flex:1;overflow-y:auto" id="navMenu">
+<div class="nav-item active" data-sec="secDash">📊 الرادار والإحصائيات</div>
+<div class="nav-item" data-sec="secNew">➕ إضافة شحنة / بيك أب / سحب</div>
+<div class="nav-item" data-sec="secList">📦 إدارة الشحنات والإسناد</div>
+<div class="nav-item" data-sec="secAcc">🏢 صفحات الحسابات (التجار)</div>
+<div class="nav-item" data-sec="secField">📱 تطبيق المندوب (QR & صور)</div>
+<div class="nav-item" data-sec="secAtt">🕒 سجل الحضور الشهري GPS</div>
+<div class="nav-item" data-sec="secUsers">👥 إدارة المستخدمين والطاقم</div>
+<div class="nav-item" data-sec="secSet">⚙️ الإعدادات وإصلاح النظام</div>
+</div>
+<div style="padding:12px;border-top:1px solid rgba(255,255,255,.15)">
+<div id="uBadge" style="font-size:12px;margin-bottom:8px"></div>
+<button type="button" id="btnOut" class="btn b-r" style="width:100%">تسجيل خروج</button>
+</div>
+</aside>
+
+<main class="main">
+<div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+<button type="button" id="btnOpenSide" class="btn b-p">☰ القائمة</button>
+<input id="qSearch" placeholder="🔍 بحث برقم التراك أو الهاتف..." style="max-width:230px">
+<button type="button" id="btnRef" class="btn b-g">🔄 تحديث السحابة</button>
+</div>
+
+<section id="secDash" class="sec active">
+<div class="grid">
+<div class="card"><b>إجمالي الشحنات الفعلية</b><h2 id="stAll">0</h2></div>
+<div class="card"><b>تم التسليم / السحب</b><h2 id="stOk" style="color:#16a34a">0</h2></div>
+<div class="card"><b>قيد التنفيذ</b><h2 id="stWait" style="color:var(--p)">0</h2></div>
+<div class="card"><b>مرتجع / كنسل / مؤجل</b><h2 id="stBad" style="color:#dc2626">0</h2></div>
+</div>
+<div class="card">
+<button type="button" id="btnGps" class="btn b-p">📍 إرسال موقعي الحالي للرادار</button>
+<div id="map"></div>
+</div>
+</section>
+
+<section id="secNew" class="sec"><div class="card">
+<h3>➕ إنشاء بوليصة / طلب بيك أب / سحب مرتجع</h3>
+<div class="grid" style="margin-top:10px">
+<div><label>الحساب (التاجر)</label><select id="fMerch"></select></div>
+<div><label>نوع العملية</label><select id="fType"><option value="delivery">تسليم شحنة</option><option value="pickup">سحب بيك أب</option><option value="return_pickup">سحب مرتجع</option><option value="exchange">استبدال</option></select></div>
+<div><label>اسم العميل</label><input id="fName"></div>
+<div><label>رقم الهاتف</label><input id="fPhone"></div>
+<div><label>الآريا (المنطقة)</label><select id="fArea"></select></div>
+<div><label>العنوان بالتفصيل</label><input id="fAddr"></div>
+<div><label>وصف المنتج (Item)</label><input id="fItem"></div>
+<div><label>عدد القطع</label><input type="number" id="fPcs" value="1"></div>
+<div><label>المبلغ المطلوب (COD)</label><input type="number" id="fCod" value="0"></div>
+<div><label>إسناد للمندوب</label><select id="fCour"></select></div>
+<div><label>السائق المرافق</label><select id="fDrv"></select></div>
+</div>
+<div style="margin-top:10px">
+<button type="button" id="btnPin" class="btn b-d">🎯 التقاط موقعي GPS</button>
+<input id="fCoords" readonly placeholder="إحداثيات الموقع" style="max-width:220px">
+<div id="pickMap"></div>
+</div>
+<button type="button" id="btnSaveShip" class="btn b-g" style="margin-top:12px;padding:12px 22px">💾 حفظ وإصدار البوليصة</button>
+</div></section>
+
+<section id="secList" class="sec"><div class="card">
+<button type="button" id="btnExpAll" class="btn b-g">📊 تصدير Excel</button>
+<button type="button" onclick="window.print()" class="btn b-d">📄 طباعة / PDF</button>
+<table><thead><tr><th>التراك</th><th>الحساب</th><th>العملية</th><th>العميل</th><th>العنوان</th><th>المنتج</th><th>الطاقم</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody id="tblShip"></tbody></table>
+</div></section>
+
+<section id="secAcc" class="sec"><div class="card">
+<select id="accSel" style="max-width:220px"></select>
+<button type="button" id="btnExpAcc" class="btn b-g">📊 سحب شيت الحساب Excel</button>
+<button type="button" onclick="window.print()" class="btn b-r">📄 كشف PDF</button>
+<div id="accSum" style="margin:10px 0;font-weight:bold;color:var(--p)"></div>
+<table><thead><tr><th>التراك</th><th>العملية</th><th>العميل</th><th>العنوان</th><th>المنتج</th><th>المبلغ</th><th>الحالة</th><th>الصور</th></tr></thead><tbody id="tblAcc"></tbody></table>
+</div></section>
+
+<section id="secField" class="sec"><div class="card">
+<button type="button" id="btnScan" class="btn b-p">📷 فتح الكاميرا لمسح QR</button>
+<div id="qrBox" style="max-width:300px;margin:10px auto"></div>
+<div class="grid">
+<div><label>رقم التراك</label><input id="mTrack"></div>
+<div><label>الحالة</label><select id="mStat"><option value="picked_up">تم الاستلام (بيك أب/سحب)</option><option value="delivered">تم التسليم بنجاح</option><option value="cancelled">كنسل</option><option value="postponed">تأجيل</option><option value="address_changed">تغيير عنوان</option><option value="delivery_failed">فشل التوصيل</option></select></div>
+<div><label>ملاحظات / العنوان الصحيح</label><input id="mNote"></div>
+<div><label>📸 صورة حالة المنتج</label><input type="file" id="pImg" accept="image/*" capture="environment"></div>
+<div><label>📸 صورة البوليصة</label><input type="file" id="wImg" accept="image/*" capture="environment"></div>
+</div>
+<button type="button" id="btnSaveField" class="btn b-g" style="width:100%;margin-top:12px;padding:12px">✅ تأكيد الحركة ورفع الصور</button>
+</div></section>
+
+<section id="secAtt" class="sec"><div class="card">
+<button type="button" id="btnAttIn" class="btn b-g">🟢 تسجيل حضور GPS</button>
+<button type="button" id="btnAttOut" class="btn b-r">🔴 تسجيل انصراف</button>
+<button type="button" id="btnExpAtt" class="btn b-d">📊 تصدير الشهر Excel</button>
+<table><thead><tr><th>الاسم</th><th>التاريخ</th><th>الحضور</th><th>الانصراف</th><th>الموقع</th></tr></thead><tbody id="tblAtt"></tbody></table>
+</div></section>
+
+<section id="secUsers" class="sec"><div class="card">
+<div class="grid">
+<div><label>الاسم / الشركة</label><input id="uName"></div>
+<div><label>اسم المستخدم</label><input id="uUser"></div>كلمة المرور
+كود PIN
+الوظيفةتاجر / شركةمندوبسائقموظفمدير
+بادئة التراك (AMZ)
+الهاتف
+
+➕ حفظ الحساب
+
+الاسم	المستخدم	الوظيفة	التراك	الهاتف	إجراء
+
+إضافة آريا
+
+🩺 فحص الاتصال بالسحابة
+🧹 تنظيف الكاش
+
+
+FastPickup 🚚
+العميل: 
+الهاتف: 
+العنوان: 
+المنتج: 
+التحصيل: 0
+
+
+🔵 بلوتوث
+🖨️ طباعة
+إغلاق
